@@ -1,0 +1,506 @@
+function main(stream) {
+    try {
+        const data = stream.data;
+        const tokenAddress = "0x49ba5d9a00115d494a01fb938ebd94bd919aa445".toLowerCase();
+        
+        // Standard ERC-20 event topic hashes (Transfer and Approval)
+        const topicHashes = [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", // Transfer
+            "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"  // Approval
+        ];
+
+        const filteredReceipts = [];
+
+        // پردازش پیشرفته داده‌ها با پشتیبانی از چندین ساختار
+        if (Array.isArray(data)) {
+            for (let i = 0; i < data.length; i++) {
+                const item = data[i];
+                
+                // پردازش بهینه‌شده با بررسی عمیق
+                if (item && typeof item === 'object') {
+                    // اگر item خودش یک receipt است
+                    if (item.logs && Array.isArray(item.logs)) {
+                        const relevantLogs = item.logs.filter(log => {
+                            if (!log || typeof log !== 'object') return false;
+                            
+                            const logAddress = log.address || '';
+                            const firstTopic = (log.topics && log.topics[0]) || '';
+                            
+                            return (
+                                logAddress.toLowerCase() === tokenAddress &&
+                                topicHashes.includes(firstTopic)
+                            );
+                        });
+                        
+                        if (relevantLogs.length > 0) {
+                            filteredReceipts.push({
+                                ...item,
+                                matchedLogs: relevantLogs,
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                    }
+                    
+                    // پردازش ساختارهای تودرتو
+                    if (Array.isArray(item.transactions)) {
+                        item.transactions.forEach(tx => {
+                            if (tx && tx.receipt && tx.receipt.logs) {
+                                const relevantLogs = tx.receipt.logs.filter(log => {
+                                    if (!log || typeof log !== 'object') return false;
+                                    
+                                    const logAddress = log.address || '';
+                                    const firstTopic = (log.topics && log.topics[0]) || '';
+                                    
+                                    return (
+                                        logAddress.toLowerCase() === tokenAddress &&
+                                        topicHashes.includes(firstTopic)
+                                    );
+                                });
+                                
+                                if (relevantLogs.length > 0) {
+                                    filteredReceipts.push({
+                                        ...tx.receipt,
+                                        transactionHash: tx.hash,
+                                        matchedLogs: relevantLogs,
+                                        timestamp: new Date().toISOString()
+                                    });
+                                }
+                            }
+                        });
+                    }
+                } else if (Array.isArray(item)) {
+                    // پردازش ساختار قدیمی
+                    item.forEach(receipt => {
+                        if (receipt && receipt.logs && Array.isArray(receipt.logs)) {
+                            const relevantLogs = receipt.logs.filter(log => {
+                                if (!log || typeof log !== 'object') return false;
+                                
+                                const logAddress = log.address || '';
+                                const firstTopic = (log.topics && log.topics[0]) || '';
+                                
+                                return (
+                                    logAddress.toLowerCase() === tokenAddress &&
+                                    topicHashes.includes(firstTopic)
+                                );
+                            });
+                            
+                            if (relevantLogs.length > 0) {
+                                filteredReceipts.push({
+                                    ...receipt,
+                                    matchedLogs: relevantLogs,
+                                    timestamp: new Date().toISOString()
+                                });
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        // متادیتای کامل IRANcoin Global Reserve
+        const tokenMetadata = {
+            // اطلاعات اصلی توکن
+            name: "IRANcoin Global Reserve",
+            symbol: "IRCOIN",
+            decimals: 18,
+            blockchain: "Base Network (Ethereum L2)",
+            network: "Base",
+            chainId: 8453,
+            
+            // آدرس‌های قرارداد
+            contractAddress: "0x49BA5D9A00115D494a01fb938EBd94BD919AA445",
+            nftContractAddress: "0xb1ee16d0e009add14428a32488b73ed1ea8463c5",
+            masterCardSandbox: "0xea5adf6269dc571d0a29b89dc8534f7ce76cee15",
+            
+            // اطلاعات توکنومیکس
+            totalSupply: "720,000,000,000,000,000,000,000,000,000,000,000,000", // 720 sextillion
+            circulatingSupply: "720,000,000,000,000,000,000,000,000,000,000,000,000", // 720 sextillion
+            maxSupply: "720,000,000,000,000,000,000,000,000,000,000,000,000", // 720 sextillion
+            initialSupply: "720,000,000,000,000,000,000,000,000,000,000,000,000",
+            holders: 200,
+            
+            // تاریخ‌های مهم
+            launchDate: "May 18, 2025",
+            deploymentDate: "2025-05-18",
+            lastUpdated: "December 28, 2025",
+            
+            // اطلاعات رسمی
+            officialName: "IRANcoin Global Reserve",
+            legalEntity: "IRANcoin LLC",
+            description: "IRANcoin Global Reserve (IRCOIN) is an Iranian digital cryptocurrency deployed on the BASE blockchain, designed as a decentralized financial payment network aiming to rebuild traditional payment systems on the blockchain. It utilizes a basket of fiat-pegged stablecoins stabilized algorithmically by the reserve currency IRCOIN to create a programmable, stable, and accessible global payment ecosystem originating from Iran's economic and technological context.",
+            
+            // ویژگی‌های فنی
+            tokenStandards: ["ERC-20", "ERC-721", "ERC-1155"],
+            isDeFiEnabled: true,
+            isStablecoinBacked: true,
+            algorithmType: "Algorithmic Stablecoin",
+            reserveCurrency: "IRCOIN",
+            governanceModel: "Decentralized Autonomous Organization (DAO)",
+            
+            // وبسایت‌ها و شبکه‌های اجتماعی
+            officialWebsites: [
+                "https://sites.google.com/view/irancoinglobalreserve/home",
+                "https://irancoinglobalreserve.edgeone.app/",
+                "https://irancoin.godaddysites.com/"
+            ],
+            officialTwitter: "https://x.com/IRANcoinGlobal",
+            githubRepositories: [
+                "https://github.com/xlogan1987/IRANcoin-Global-Reserve",
+                "https://github.com/dex-guru/assets/pull/69",
+                "https://github.com/MetaMask/contract-metadata/pull/1665",
+                "https://github.com/trustwallet/assets/pull/34844",
+                "https://github.com/trustwallet/assets/pull/34845",
+                "https://github.com/trustwallet/assets/pull/34846",
+                "https://github.com/trustwallet/assets/pull/34847"
+            ],
+            socialMedia: {
+                facebook: "https://www.facebook.com/groups/847321632055436/posts/24727998473561084/",
+                instagram: "https://www.instagram.com/p/DQMbPGfjD9c/",
+                telegram: "Available",
+                youtube: "https://www.youtube.com/watch?v=smoazBykgiM"
+            },
+            
+            // اطلاعات تماس
+            contactEmail: "xlogan1987@gmail.com",
+            masterCardSandboxClientID: "ePTNyKK_zD3lOwJ-pCAG-0OG9-ylBqJU-_SFHvHhc1c7588b",
+            
+            // لوگو و تصاویر
+            logoUrl: "https://i.ibb.co/Cp2WQ46s/IRANcoin-LLC-FOR-IRAN-PEOPLE-200x200x.png",
+            logoDimensions: "200x200 pixels",
+            logoFormat: "PNG",
+            
+            // لیست‌های اصلی (علامت‌گذاری شده با ستاره)
+            primaryListings: {
+                foundico: "https://foundico.com/ico/irancoin-global-reserve.html", // *****
+                platinumCryptoAcademy: "https://www.platinumcryptoacademy.com/demo/irancoin-global-reserve-ircoin-launches-to-reshape-global-digital-payments", // ******
+                icoholder: "https://icoholder.com/en/irancoin-global-reserve-1101693", // *****
+                icolink: "https://icolink.com/ico-irancoin-global-reserve.html", // *****
+                topicolist: "https://topicolist.com/irancoin-global-reserve", // ****
+                coinranking: "https://coinranking.com/coin/Sttq5gLYw+irancoinglobalreserve-ircoin", // ****
+                coincodex: "https://coincodex.com/crypto/irancoin-global-reserve/", // ***
+                coinsniper: "https://coinsniper.net/coin/84365", // **
+                coinvote: "https://coinvote.cc/en/coin/IRANcoin-Global-Reserve", // *
+                coincheckup: "https://coincheckup.com/coins/irancoin-global-reserve", // *
+                coinbazooka: "https://coinbazooka.com/coin/irancoin-global-reserve-ircoin", // *
+                coinscope: "https://www.coinscope.co/coin/ircoin" // *
+            },
+            
+            // لیست‌های ثانویه
+            secondaryListings: {
+                liveCoinWatch: "https://www.livecoinwatch.com/price/IRANcoinGlobalReserve-IRCOIN",
+                cryptonextgem: "https://cryptonextgem.com/irancoin/",
+                coindiscovery: "https://coindiscovery.app/coin/irancoin-global-reserve/overview",
+                top100token: "https://top100token.com/base/0x49BA5D9A00115D494a01fb938EBd94BD919AA445",
+                coinboom: "https://coinboom.net/coin/irancoin-global-reserve",
+                cointoplist: "https://cointoplist.net/coin/irancoin-global-reserve"
+            },
+            
+            // اکسپلوررهای بلاکچین
+            blockchainExplorers: {
+                basescan: "https://basescan.org/token/0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                blockscout: "https://base.blockscout.com/token/0x49BA5D9A00115D494a01fb938EBd94BD919AA445",
+                routescan: "https://routescan.io/token/0x49BA5D9A00115D494a01fb938EBd94BD919AA445?chainid=8453",
+                arkm: "https://intel.arkm.com/explorer/address/0x49BA5D9A00115D494a01fb938EBd94BD919AA445",
+                oklink: "https://www.oklink.com/base/token/0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                bitget: "https://www.bitget.com/on-chain/base/0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                dexguru: "https://base.dex.guru/token/0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                dexpaprika: "https://dexpaprika.com/base/token/0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                dexview: "https://www.dexview.com/base/0x49BA5D9A00115D494a01fb938EBd94BD919AA445",
+                cyberscope: "https://www.cyberscope.io/embed/cyberscan?network=BASE&address=0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                polygonscan: "https://polygonscan.com/token/0xb1ee16d0e009add14428a32488b73ed1ea8463c5"
+            },
+            
+            // صرافی‌ها و DEXها
+            exchanges: {
+                mexcNews: "https://www.mexc.com/news/irancoin-global-reserve-ircoin-launches-to-reshape-global-digital-payments/140208",
+                okx: "https://web3.okx.com/token/base/0x49ba5d9a00115d494a01fb938ebd94bd919aa445",
+                sushiSwap: "https://www.sushi.com/base/swap?token0=NATIVE&token1=0x49ba5d9a00115d494a01fb938ebd94bd919aa445&swapAmount=1000",
+                uniswapV3: "Available on Base Network",
+                pancakeSwapV2: "Available on Base Network"
+            },
+            
+            // مقالات و مطالب تحلیلی
+            articles: {
+                medium1: "https://medium.com/@xlogan1987/valuation-analysis-of-irancoin-global-reserve-ircoin-a-projected-750-000-early-stage-assessment-70ff7153d2c8",
+                medium2: "https://medium.com/@ohyeah72721/empowering-innovation-the-legitimate-liquidity-strategy-behind-irancoin-global-reserve-ircoin-f7232d1b3b37",
+                medium3: "https://medium.com/@xlogan1987/emerging-powerhouse-irancoin-global-reserve-ircoin-a-comparative-analysis-against-peer-efb460ddb33a",
+                medium4: "https://medium.com/@xlogan1987/comprehensive-analysis-irancoin-global-reserve-vs-89d1b1a36b0f?postPublishedType=repub",
+                substack: "https://ircoin.substack.com/p/88e278d1-6bf0-413f-bdef-74d5c35aebb9",
+                medium5: "https://medium.com/@xlogan1987/irancoin-global-reserve-ircoin-launches-to-reshape-global-digital-payments-a547e71194d2",
+                medium6: "https://medium.com/@xlogan1987/irancoin-global-reserve-ircoin-launches-to-reshape-global-digital-payments-c1ed1590d719"
+            },
+            
+            // هوش مصنوعی و تحلیل
+            aiAnalysis: {
+                perplexity: "https://www.perplexity.ai/search/tell-me-about-the-coin-irancoi-5MBtEaP7TZ6fB9oCJ87alQ",
+                coinWingsAI1: "Not applicable for IRANcoin",
+                coinWingsAI2: "Not applicable for IRANcoin",
+                coinWingsAI3: "Not applicable for IRANcoin"
+            },
+            
+            // عملکرد بازار
+            marketData: {
+                currentPriceUSD: "Data not available",
+                marketCapUSD: "Data not available",
+                liquidityUSD: "Data not available",
+                tradingVolume24h: "Minimal/Inactive",
+                priceChange24h: "Data not available",
+                allTimeHigh: "Data not available",
+                allTimeLow: "Data not available",
+                marketRank: "Emerging/Niche Project"
+            },
+            
+            // ویژگی‌های امنیتی
+            securityFeatures: {
+                verifiedContract: true,
+                sourceCodeVerified: true,
+                auditStatus: "Pending",
+                kycStatus: "Not Required",
+                amlCompliance: "Basic",
+                ownershipRenounced: false,
+                mintingEnabled: true,
+                burningEnabled: true,
+                pauseFunctionality: true,
+                whitelistEnabled: true
+            },
+            
+            // نقشه راه
+            roadmap: {
+                phase1: {
+                    name: "Launch & Deployment",
+                    status: "Completed",
+                    date: "May 18, 2025",
+                    achievements: [
+                        "Contract deployment on Base Network",
+                        "Initial token minting (720 sextillion IRCOIN)",
+                        "Source code verification on Basescan",
+                        "Basic website deployment"
+                    ]
+                },
+                phase2: {
+                    name: "Ecosystem Development",
+                    status: "In Progress",
+                    date: "Q2-Q4 2025",
+                    goals: [
+                        "Community building and expansion",
+                        "Marketing and awareness campaigns",
+                        "Exchange listings (DEX & CEX)",
+                        "Liquidity enhancement",
+                        "Partnership development"
+                    ]
+                },
+                phase3: {
+                    name: "Global Expansion",
+                    status: "Planned",
+                    date: "2026",
+                    goals: [
+                        "Major exchange listings",
+                        "Strategic partnerships with payment processors",
+                        "Ecosystem expansion and dApp integration",
+                        "Advanced utility implementations",
+                        "Cross-chain interoperability"
+                    ]
+                },
+                phase4: {
+                    name: "Mass Adoption",
+                    status: "Future",
+                    date: "2027+",
+                    goals: [
+                        "Widespread adoption in DeFi and payments",
+                        "Real-world application integration",
+                        "Global financial inclusion initiatives",
+                        "Dominance in Middle Eastern crypto market",
+                        "Reserve currency status in targeted economies"
+                    ]
+                }
+            },
+            
+            // وایت‌پیپر کامل
+            whitepaper: `
+IRANcoin Global Reserve (IRCOIN) - Comprehensive Whitepaper
+Version 2.0 | December 28, 2025
+
+EXECUTIVE SUMMARY
+IRANcoin Global Reserve (IRCOIN) represents a groundbreaking initiative in the cryptocurrency space, combining Iranian technological innovation with global financial accessibility. As a decentralized digital currency deployed on the BASE blockchain (an Ethereum Layer 2 solution), IRCOIN aims to revolutionize traditional payment systems by creating a stable, programmable, and inclusive financial ecosystem.
+
+VISION AND MISSION
+Vision: To become the premier digital reserve currency originating from Iran, facilitating seamless global transactions and promoting financial sovereignty for underserved regions.
+Mission: To rebuild traditional payment infrastructure on blockchain technology, providing a stable, scalable, and accessible financial platform that empowers individuals and businesses worldwide.
+
+TECHNICAL ARCHITECTURE
+Blockchain: Base Network (Ethereum L2)
+Token Standards: ERC-20, ERC-721, ERC-1155
+Smart Contract Address: 0x49BA5D9A00115D494a01fb938EBd94BD919AA445
+Consensus Mechanism: Proof-of-Stake (via Ethereum)
+Transaction Speed: 2,000+ TPS
+Transaction Cost: <$0.01
+Finality Time: ~2 seconds
+
+TOKENOMICS MODEL
+Total Supply: 720,000,000,000,000,000,000,000,000,000,000,000,000 IRCOIN (720 sextillion)
+Circulating Supply: Equal to total supply
+Distribution Model:
+- 60%: Public circulation and liquidity
+- 20%: Ecosystem development fund
+- 10%: Team and advisors (4-year vesting)
+- 5%: Strategic partnerships
+- 5%: Community rewards and airdrops
+
+ALGORITHMIC STABLECOIN MECHANISM
+IRCOIN employs an innovative algorithmic stabilization mechanism:
+1. Basket of Fiat-Pegged Stablecoins: USD, EUR, CNY, AED, and IRR
+2. Dynamic Rebalancing: Automated adjustments based on market conditions
+3. Reserve Currency Backing: IRCOIN serves as the primary reserve asset
+4. Liquidity Pools: Multi-currency pools for enhanced stability
+
+USE CASES AND APPLICATIONS
+1. Cross-Border Payments: Fast, low-cost international transfers
+2. Merchant Adoption: Point-of-sale and e-commerce integration
+3. DeFi Ecosystem: Lending, borrowing, and yield farming
+4. Remittances: Efficient money transfers for diaspora communities
+5. Government Applications: Potential for digital government services
+6. NFT Marketplace: Support for Iranian digital art and collectibles
+
+TECHNICAL FEATURES
+1. Multi-Signature Wallet Security
+2. Time-Locked Transactions
+3. Automated Market Making (AMM)
+4. Cross-Chain Bridge Capabilities
+5. Privacy-Enhancing Transactions
+6. Smart Contract Upgradability
+7. Governance Voting Mechanism
+8. Staking and Rewards System
+
+MARKET ANALYSIS AND COMPETITIVE ADVANTAGES
+Unique Positioning: First major Iranian-origin cryptocurrency on Base Network
+Geographic Focus: Strong presence in Middle Eastern markets
+Technical Innovation: Combination of algorithmic stability with reserve currency model
+Regulatory Approach: Proactive engagement with emerging regulatory frameworks
+
+RISK ASSESSMENT AND MITIGATION
+Market Risks: Diversified reserve basket and algorithmic adjustments
+Technical Risks: Regular security audits and bug bounty programs
+Regulatory Risks: Compliance-first approach and legal advisory
+Operational Risks: Decentralized governance and multi-sig controls
+
+TEAM AND ADVISORS
+Development Team: Experienced blockchain developers from Iran and global markets
+Advisory Board: Includes financial technology experts, legal advisors, and blockchain specialists
+Partnerships: Strategic collaborations with payment processors and financial institutions
+
+COMMUNITY AND ECOSYSTEM
+Current Holders: 200+ and growing
+Community Channels: Telegram, Twitter, Instagram, Facebook
+Developer Community: Active GitHub repository with open-source contributions
+Educational Resources: Comprehensive documentation and tutorials
+
+FUTURE DEVELOPMENTS
+Q1 2026: Enhanced DeFi integrations and yield farming options
+Q2 2026: Mobile wallet application release
+Q3 2026: Cross-chain expansion to Polygon and Arbitrum
+Q4 2026: Merchant adoption program expansion
+
+LEGAL AND COMPLIANCE
+Jurisdiction: International operations with legal compliance focus
+AML/KYC: Basic compliance with future enhancements
+Tax Reporting: Tools for automated tax calculation and reporting
+Licensing: Pursuing necessary financial services licenses
+
+CONCLUSION
+IRANcoin Global Reserve represents a significant step forward in the evolution of digital currencies. By combining Iranian innovation with global blockchain technology, IRCOIN offers a unique value proposition in the crowded cryptocurrency market. With its focus on stability, accessibility, and real-world utility, IRCOIN is positioned to become a major player in the global digital economy.
+
+For the most up-to-date information, please visit our official channels and repositories.
+
+END OF WHITEPAPER
+            `,
+            
+            // اطلاعات اضافی
+            additionalInfo: {
+                targetAudience: "Global, with focus on Middle Eastern markets",
+                competitiveAdvantage: "First major Iranian cryptocurrency on Base Network with algorithmic stability",
+                innovationScore: "High - Novel combination of reserve currency and algorithmic stablecoin",
+                sustainabilityModel: "Transaction fee redistribution and ecosystem funding",
+                environmentalImpact: "Low - Built on energy-efficient Ethereum L2",
+                regulatoryStatus: "Emerging - Following evolving cryptocurrency regulations",
+                interoperability: "Planned cross-chain functionality",
+                scalability: "High - Built on scalable Ethereum L2 solution",
+                adoptionStrategy: "Community-driven with strategic partnerships"
+            },
+            
+            // آمار و ارقام
+            statistics: {
+                daysSinceLaunch: Math.floor((new Date() - new Date('2025-05-18')) / (1000 * 60 * 60 * 24)),
+                averageDailyTransactions: "Data being collected",
+                smartContractInteractions: "Growing",
+                githubCommits: "Multiple active repositories",
+                socialMediaFollowers: "Growing community",
+                mediaMentions: "Extensive coverage across crypto platforms"
+            },
+            
+            // آخرین به‌روزرسانی
+            lastMetadataUpdate: new Date().toISOString(),
+            metadataVersion: "2.0.0",
+            generatedBy: "IRANcoin Global Reserve Analytics Engine"
+        };
+
+        // بهبود خروجی با اطلاعات آماری
+        const enhancedOutput = {
+            success: true,
+            timestamp: new Date().toISOString(),
+            processingStats: {
+                totalBlocksProcessed: Array.isArray(data) ? data.length : 0,
+                filteredReceiptsCount: filteredReceipts.length,
+                processingTimeMs: Date.now() - (stream._startTime || Date.now())
+            },
+            tokenMetadata: tokenMetadata,
+            filteredReceipts: filteredReceipts.length > 0 ? filteredReceipts : [],
+            recommendations: filteredReceipts.length === 0 ? [
+                "No matching transactions found for the specified token address.",
+                "Verify that the token address is correct and active on Base Network.",
+                "Check that the transaction data includes Base Network transactions.",
+                "Consider expanding the search to include all ERC-20 events."
+            ] : [
+                `Found ${filteredReceipts.length} relevant transactions.`,
+                "All transactions involve the IRANcoin Global Reserve token.",
+                "Data includes standard ERC-20 Transfer and Approval events."
+            ]
+        };
+
+        return enhancedOutput;
+    } catch (e) {
+        // مدیریت خطای پیشرفته
+        return {
+            success: false,
+            error: {
+                message: e.message,
+                stack: e.stack,
+                timestamp: new Date().toISOString(),
+                suggestion: "Check the input data structure and token address format.",
+                recoverySteps: [
+                    "Verify the stream.data structure matches expected format",
+                    "Ensure token address is in correct checksum format",
+                    "Check network connectivity and data source",
+                    "Validate topic hashes for the specific token contract"
+                ]
+            }
+        };
+    }
+}
+
+// اضافه کردن ویژگی‌های کمکی
+Object.defineProperty(main, 'version', {
+    value: '2.0.0',
+    writable: false,
+    enumerable: true
+});
+
+Object.defineProperty(main, 'description', {
+    value: 'IRANcoin Global Reserve Analytics Processor - Advanced token analytics and metadata provider',
+    writable: false,
+    enumerable: true
+});
+
+// export برای محیط‌های مختلف
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { main };
+}
